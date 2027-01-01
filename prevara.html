@@ -151,26 +151,21 @@
       box-shadow: 0 6px 18px rgba(15, 61, 122, 0.22);
     }
 
-    .brand-eyebrow {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .start-brand {
+      margin: 0 0 4px 0;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
       color: var(--navy);
-      background: var(--navy-soft);
-      border: 1px solid #BFDBFE;
-      border-radius: 999px;
-      padding: 4px 12px;
-      margin-bottom: 10px;
     }
 
-    .start-title {
-      margin: 0 0 10px 0;
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+    .start-tagline {
+      margin: 0 0 12px 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
       color: var(--text);
     }
 
@@ -240,23 +235,24 @@
     }
 
     .mode-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
     .mode-btn {
+      width: 100%;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
       text-align: left;
       background: var(--bg);
       color: var(--text);
       border: 1.5px solid var(--border-soft);
       border-radius: 12px;
-      padding: 11px 12px;
-      min-height: 56px;
+      padding: 12px 14px;
+      min-height: 60px;
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
@@ -270,14 +266,48 @@
       color: var(--navy);
     }
 
+    .mode-radio {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #94A3B8;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease;
+    }
+
+    .mode-btn.selected .mode-radio {
+      border-color: var(--navy);
+    }
+
+    .mode-btn.selected .mode-radio::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: var(--navy);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .mode-btn-text {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
     .mode-btn-title {
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
       line-height: 1.25;
     }
 
     .mode-btn-sub {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--text-subtle);
       margin-top: 2px;
@@ -285,6 +315,24 @@
 
     .mode-btn.selected .mode-btn-sub {
       color: #1E40AF;
+    }
+
+    .mode-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #DBEAFE;
+      color: var(--navy);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .mode-btn.selected .mode-badge {
+      background: var(--navy);
+      color: #FFFFFF;
     }
 
     .start-foot-note {
@@ -1189,8 +1237,8 @@
           <circle cx="90" cy="88" r="30" fill="none" stroke="#1D4ED8" stroke-width="10"/>
           <polyline points="77,89 87,99 104,79" fill="none" stroke="#D93025" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="brand-eyebrow">Pazi!</span>
-        <h1 class="start-title">Prepoznaj prevaru</h1>
+        <h1 class="start-brand">Pazi!</h1>
+        <p class="start-tagline">Prepoznaj prevaru</p>
         <p class="start-subtitle">Vježbaj prepoznavanje lažnih poruka, poziva i oglasa kroz stvarne primjere iz Hrvatske.</p>
         <button type="button" id="btn-start" class="btn-primary">Započni igru</button>
       </div>
@@ -1199,20 +1247,33 @@
         <p class="mode-label">Odaberi način igre</p>
         <div class="mode-grid" role="radiogroup" aria-label="Način igre">
           <button type="button" class="mode-btn selected" data-mode="quick" role="radio" aria-checked="true">
-            <span class="mode-btn-title">Brza igra (15)</span>
-            <span class="mode-btn-sub">Sve kategorije</span>
+            <span class="mode-radio" aria-hidden="true"></span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-title">Brza igra (15)</span>
+              <span class="mode-btn-sub">Sve kategorije</span>
+            </span>
+            <span class="mode-badge">Zadano</span>
           </button>
           <button type="button" class="mode-btn" data-mode="all" role="radio" aria-checked="false">
-            <span class="mode-btn-title">Svi scenariji (60)</span>
-            <span class="mode-btn-sub">Bez ponavljanja</span>
+            <span class="mode-radio" aria-hidden="true"></span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-title">Svi scenariji (60)</span>
+              <span class="mode-btn-sub">Bez ponavljanja</span>
+            </span>
           </button>
           <button type="button" class="mode-btn" data-mode="seniors" role="radio" aria-checked="false">
-            <span class="mode-btn-title">Za starije (20)</span>
-            <span class="mode-btn-sub">Prevare i sigurni primjeri</span>
+            <span class="mode-radio" aria-hidden="true"></span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-title">Za starije (20)</span>
+              <span class="mode-btn-sub">Prevare i sigurni primjeri</span>
+            </span>
           </button>
           <button type="button" class="mode-btn" data-mode="youth" role="radio" aria-checked="false">
-            <span class="mode-btn-title">Za djecu i mlade (12)</span>
-            <span class="mode-btn-sub">Prevare i sigurni primjeri</span>
+            <span class="mode-radio" aria-hidden="true"></span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-title">Za djecu i mlade (12)</span>
+              <span class="mode-btn-sub">Prevare i sigurni primjeri</span>
+            </span>
           </button>
         </div>
       </div>
