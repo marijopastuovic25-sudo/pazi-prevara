@@ -1249,30 +1249,30 @@
           <button type="button" class="mode-btn selected" data-mode="quick" role="radio" aria-checked="true">
             <span class="mode-radio" aria-hidden="true"></span>
             <span class="mode-btn-text">
-              <span class="mode-btn-title">Brza igra (15)</span>
-              <span class="mode-btn-sub">Sve kategorije</span>
+              <span class="mode-btn-title">Brza igra</span>
+              <span class="mode-btn-sub">Razne kategorije</span>
             </span>
             <span class="mode-badge">Zadano</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="all" role="radio" aria-checked="false">
-            <span class="mode-radio" aria-hidden="true"></span>
-            <span class="mode-btn-text">
-              <span class="mode-btn-title">Svi scenariji (60)</span>
-              <span class="mode-btn-sub">Bez ponavljanja</span>
-            </span>
           </button>
           <button type="button" class="mode-btn" data-mode="seniors" role="radio" aria-checked="false">
             <span class="mode-radio" aria-hidden="true"></span>
             <span class="mode-btn-text">
-              <span class="mode-btn-title">Za starije (20)</span>
+              <span class="mode-btn-title">Za starije</span>
               <span class="mode-btn-sub">Prevare i sigurni primjeri</span>
             </span>
           </button>
           <button type="button" class="mode-btn" data-mode="youth" role="radio" aria-checked="false">
             <span class="mode-radio" aria-hidden="true"></span>
             <span class="mode-btn-text">
-              <span class="mode-btn-title">Za djecu i mlade (12)</span>
+              <span class="mode-btn-title">Za djecu i mlade</span>
               <span class="mode-btn-sub">Prevare i sigurni primjeri</span>
+            </span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="all" role="radio" aria-checked="false">
+            <span class="mode-radio" aria-hidden="true"></span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-title">Svi scenariji</span>
+              <span class="mode-btn-sub">Bez ponavljanja</span>
             </span>
           </button>
         </div>
@@ -1308,7 +1308,7 @@
         </div>
         <div class="game-header-row">
           <div class="game-stats">
-            <span id="stat-progress" class="stat-progress">1 / 15</span>
+            <span id="stat-progress" class="stat-progress">1 / 5</span>
             <span id="stat-score" class="stat-score">Točno: 0</span>
           </div>
           <span id="context-category" class="context-chip">Dostava</span>
@@ -1336,7 +1336,7 @@
     <section id="screen-end" class="screen" aria-label="Završni rezultat">
       <div class="end-hero">
         <div class="end-eyebrow">Pazi! — Završni rezultat</div>
-        <div id="end-score" class="end-score">0 / 15</div>
+        <div id="end-score" class="end-score">0 / 5</div>
         <p id="end-eval" class="end-eval"></p>
         <div class="end-buttons">
           <button type="button" id="btn-retry-missed" class="btn-secondary hidden">Ponovi pogrešne</button>
@@ -2405,9 +2405,10 @@
         return copy;
       }
 
-      function loadSeenIds() {
+      function loadSeenIds(key) {
+        if (!key) return [];
         try {
-          var raw = window.sessionStorage.getItem(SEEN_STORAGE_KEY);
+          var raw = window.sessionStorage.getItem(key);
           if (!raw) return [];
           var parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
@@ -2419,27 +2420,26 @@
         return [];
       }
 
-      function saveSeenIds(ids) {
+      function saveSeenIds(key, ids) {
+        if (!key) return;
         try {
-          window.sessionStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(ids));
+          window.sessionStorage.setItem(key, JSON.stringify(ids));
         } catch (e) {
           /* ignore storage restrictions */
         }
       }
 
-      function buildQuickDeck() {
-        var TARGET = 15;
-        var MIN_SAFE = 3;
-        var categories = ["dostava", "institucije", "banke", "oglasnici", "chat", "pozivi", "mladi"];
-        var seen = loadSeenIds();
+      function buildSampledDeck(sourcePool, targetCount, minSafe, storageKey, preferDistinctCategories) {
+        var count = Math.min(targetCount, sourcePool.length);
+        var seen = loadSeenIds(storageKey);
         var seenSet = {};
         seen.forEach(function (id) { seenSet[id] = true; });
 
-        var unseen = SCENARIJI.filter(function (s) { return !seenSet[s.id]; });
-        if (unseen.length < TARGET) {
+        var unseen = sourcePool.filter(function (s) { return !seenSet[s.id]; });
+        if (unseen.length < count) {
           seen = [];
           seenSet = {};
-          unseen = SCENARIJI.slice();
+          unseen = sourcePool.slice();
         }
 
         var pool = shuffle(unseen);
@@ -2447,56 +2447,61 @@
         var chosenIds = {};
 
         function pick(item) {
-          if (!item || chosenIds[item.id] || chosen.length >= TARGET) return false;
+          if (!item || chosenIds[item.id] || chosen.length >= count) return false;
           chosen.push(item);
           chosenIds[item.id] = true;
           return true;
         }
 
-        /* 1) Guarantee at least 3 safe items (prefer unseen first, fallback to full safe pool) */
+        /* 1) Guarantee at least minSafe safe control items */
         var unseenSafe = shuffle(pool.filter(function (s) { return !s.je_prevara; }));
-        unseenSafe.slice(0, MIN_SAFE).forEach(pick);
+        unseenSafe.slice(0, minSafe).forEach(pick);
 
         var safeCount = chosen.filter(function (s) { return !s.je_prevara; }).length;
-        if (safeCount < MIN_SAFE) {
-          var allSafe = shuffle(SCENARIJI.filter(function (s) { return !s.je_prevara && !chosenIds[s.id]; }));
-          for (var i = 0; i < allSafe.length && safeCount < MIN_SAFE; i++) {
+        if (safeCount < minSafe) {
+          var allSafe = shuffle(sourcePool.filter(function (s) { return !s.je_prevara && !chosenIds[s.id]; }));
+          for (var i = 0; i < allSafe.length && safeCount < minSafe; i++) {
             if (pick(allSafe[i])) safeCount++;
           }
         }
 
-        /* 2) Guarantee every category is represented at least once */
-        categories.forEach(function (cat) {
-          var already = chosen.some(function (s) { return s.kategorija === cat; });
-          if (already) return;
-          var candidate = pool.find(function (s) { return s.kategorija === cat && !chosenIds[s.id]; });
-          if (!candidate) {
-            candidate = shuffle(SCENARIJI.filter(function (s) { return s.kategorija === cat && !chosenIds[s.id]; }))[0];
-          }
-          pick(candidate);
-        });
+        /* 2) Optionally draw from shuffled distinct categories for variety */
+        if (preferDistinctCategories) {
+          var categories = shuffle(["dostava", "institucije", "banke", "oglasnici", "chat", "pozivi", "mladi"]);
+          categories.forEach(function (cat) {
+            if (chosen.length >= count) return;
+            var already = chosen.some(function (s) { return s.kategorija === cat; });
+            if (already) return;
+            var candidate = pool.find(function (s) { return s.kategorija === cat && !chosenIds[s.id]; });
+            if (!candidate) {
+              candidate = shuffle(sourcePool.filter(function (s) { return s.kategorija === cat && !chosenIds[s.id]; }))[0];
+            }
+            pick(candidate);
+          });
+        }
 
-        /* 3) Fill remaining slots from unseen pool first, then full pool if needed */
-        for (var j = 0; j < pool.length && chosen.length < TARGET; j++) {
+        /* 3) Fill remaining slots from unseen pool first, then full sourcePool */
+        for (var j = 0; j < pool.length && chosen.length < count; j++) {
           pick(pool[j]);
         }
-        if (chosen.length < TARGET) {
-          var rest = shuffle(SCENARIJI.filter(function (s) { return !chosenIds[s.id]; }));
-          for (var k = 0; k < rest.length && chosen.length < TARGET; k++) {
+        if (chosen.length < count) {
+          var rest = shuffle(sourcePool.filter(function (s) { return !chosenIds[s.id]; }));
+          for (var k = 0; k < rest.length && chosen.length < count; k++) {
             pick(rest[k]);
           }
         }
 
-        /* Record chosen IDs in sessionStorage */
-        var updatedSeen = seen.slice();
-        chosen.forEach(function (s) {
-          if (updatedSeen.indexOf(s.id) === -1) updatedSeen.push(s.id);
-        });
-        if (updatedSeen.length >= SCENARIJI.length) {
-          /* Keep current round IDs so the very next round still doesn't repeat them */
-          saveSeenIds(chosen.map(function (s) { return s.id; }));
-        } else {
-          saveSeenIds(updatedSeen);
+        /* 4) Record chosen IDs in sessionStorage */
+        if (storageKey) {
+          var updatedSeen = seen.slice();
+          chosen.forEach(function (s) {
+            if (updatedSeen.indexOf(s.id) === -1) updatedSeen.push(s.id);
+          });
+          if (updatedSeen.length >= sourcePool.length) {
+            saveSeenIds(storageKey, chosen.map(function (s) { return s.id; }));
+          } else {
+            saveSeenIds(storageKey, updatedSeen);
+          }
         }
 
         return shuffle(chosen);
@@ -2507,12 +2512,14 @@
           return shuffle(SCENARIJI);
         }
         if (mode === "seniors") {
-          return shuffle(SCENARIJI.filter(function (s) { return s.publika === "stariji"; }));
+          var seniorsPool = SCENARIJI.filter(function (s) { return s.publika === "stariji"; });
+          return buildSampledDeck(seniorsPool, 10, 1, "pazi_seen_seniors", false);
         }
         if (mode === "youth") {
-          return shuffle(SCENARIJI.filter(function (s) { return s.publika === "mladi"; }));
+          var youthPool = SCENARIJI.filter(function (s) { return s.publika === "mladi"; });
+          return buildSampledDeck(youthPool, 10, 1, null, false);
         }
-        return buildQuickDeck();
+        return buildSampledDeck(SCENARIJI, 5, 1, SEEN_STORAGE_KEY, true);
       }
 
       function showScreen(target) {
